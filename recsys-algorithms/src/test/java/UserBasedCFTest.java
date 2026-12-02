@@ -1,11 +1,12 @@
+import algorithms.*;
+import recommender.*;
+import repository.*;
 import org.junit.jupiter.api.Test;
-import src.main.java.UserBasedCF;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
 
-import java.util.List;
+import java.util.*;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
 class UserBasedCFTest {
 

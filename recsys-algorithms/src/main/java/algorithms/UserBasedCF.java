@@ -1,9 +1,7 @@
 package algorithms;
 
-import com.recommender.model.Rating;
-import com.recommender.model.Recommendation;
-import com.recommender.repository.RatingRepository;
-
+import recommender.*;
+import repository.*;
 import java.util.*;
 import java.util.stream.Collectors;
 

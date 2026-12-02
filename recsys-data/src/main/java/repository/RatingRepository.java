@@ -1,3 +1,6 @@
+package repository;
+
+import recommender.*;
 import java.util.*;
 
 public interface RatingRepository {

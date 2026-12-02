@@ -1,10 +1,7 @@
 package evaluation;
 
-import recommender.Rating;
-import recommender.Recommendation;
-import recommender.Recommender;
-import recommender.RatingRepository;
-
+import recommender.*;
+import repository.*;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -65,7 +62,7 @@ public class Evaluation {
      * @return evaluation metrics
      */
     public EvaluationResult evaluate(Recommender rec, Dataset dataset, int k) {
-        InMemoryRatingRepository trainRepo = new InMemoryRatingRepository(dataset.getTrain());
+        RatingRepository trainRepo = new RatingRepository(dataset.getTrain());
 
         Map<Integer, List<Rating>> testByUser = new HashMap<>();
         for (Rating r : dataset.getTest()) {
@@ -146,14 +143,14 @@ public class Evaluation {
         double dcg = 0;
         for (int i = 0; i < Math.min(k, recommendations.size()); i++) {
             if (relevantItems.contains(recommendations.get(i).getMovieId())) {
-                dcg += 1.0 / Math.log2(i + 2);
+                dcg += 1.0 / (Math.log(i + 2) / Math.log(2));
             }
         }
 
         double idcg = 0;
         int idealHits = Math.min(k, relevantItems.size());
         for (int i = 0; i < idealHits; i++) {
-            idcg += 1.0 / Math.log2(i + 2);
+            idcg += 1.0 / (Math.log(i + 2) / Math.log(2));
         }
 
         return idcg > 0 ? dcg / idcg : 0;

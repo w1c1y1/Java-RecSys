@@ -15,17 +15,10 @@ allprojects {
 subprojects {
     apply(plugin = "java")
     apply(plugin = "jacoco")
+    
     configure<org.gradle.api.plugins.JavaPluginExtension> {
         toolchain {
             languageVersion.set(org.gradle.jvm.toolchain.JavaLanguageVersion.of(21))
-        }
-        
-        sourceSets.getByName("main").java.apply {
-            setSrcDirs(listOf(project.projectDir))
-            include("*.java")
-            if (project.name == "recsys-algorithms") {
-                exclude("Evaluation.java")
-            }
         }
     }
 
