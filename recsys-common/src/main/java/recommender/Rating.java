@@ -1,8 +1,12 @@
+package recommender;
+
+
 import java.util.*;
 
 /**
  * Represents a user's rating for a specific movie.
  */
+
 public class Rating {
     private final int userId;
     private final int movieId;

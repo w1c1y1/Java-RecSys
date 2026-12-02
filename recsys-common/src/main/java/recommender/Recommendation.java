@@ -1,3 +1,6 @@
+package recommender;
+
+
 /**
  * Represents a recommendation result - a movie with a predicted rating.
  */

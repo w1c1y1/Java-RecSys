@@ -34,7 +34,7 @@ classDiagram
         +findAll() List~Rating~
     }
 
-    class UserBasedCF {
+    class src.main.java.UserBasedCF {
         +recommend(userId: int, k: int) List~Recommendation~
     }
     
@@ -52,7 +52,7 @@ classDiagram
         +parseMovies(path: Path) List~Movie~
     }
 
-    class Evaluation {
+    class src.main.java.Evaluation {
         +evaluate(rec: Recommender, dataset: Dataset, k: int) EvaluationResult
     }
 
@@ -70,13 +70,13 @@ classDiagram
     style Dataset             fill:#F0DADF,stroke:#7B1E3A,color:#3D0A1A,stroke-width:2px
     style Recommender         fill:#F0DADF,stroke:#7B1E3A,color:#3D0A1A,stroke-width:2px
     style RatingRepository    fill:#F0DADF,stroke:#7B1E3A,color:#3D0A1A,stroke-width:2px
-    style UserBasedCF         fill:#F0DADF,stroke:#7B1E3A,color:#3D0A1A,stroke-width:2px
+    style src.main.java.UserBasedCF         fill:#F0DADF,stroke:#7B1E3A,color:#3D0A1A,stroke-width:2px
     style SVDRecommender      fill:#F0DADF,stroke:#7B1E3A,color:#3D0A1A,stroke-width:2px
     style TwoTowerRecommender fill:#F0DADF,stroke:#7B1E3A,color:#3D0A1A,stroke-width:2px
-    style Evaluation          fill:#F0DADF,stroke:#7B1E3A,color:#3D0A1A,stroke-width:2px
+    style src.main.java.Evaluation          fill:#F0DADF,stroke:#7B1E3A,color:#3D0A1A,stroke-width:2px
 
 
-    UserBasedCF ..|> Recommender
+    src.main.java.UserBasedCF ..|> Recommender
     SVDRecommender ..|> Recommender
     TwoTowerRecommender ..|> Recommender
 
@@ -85,14 +85,26 @@ classDiagram
     
     Parser --> RatingRepository : fills
 
-    UserBasedCF ..> RatingRepository : uses
+    src.main.java.UserBasedCF ..> RatingRepository : uses
     SVDRecommender ..> RatingRepository : uses
     TwoTowerRecommender ..> RatingRepository : uses
 
-    Evaluation ..> Recommender : uses
+    src.main.java.Evaluation ..> Recommender : uses
 
     Service ..> Recommender : uses
     Service ..> RatingRepository : uses
-    Evaluation ..> Dataset: uses
+    src.main.java.Evaluation ..> Dataset: uses
     Recommender ..> Recommendation: returns
 ```
+
+## Build
+
+The Gradle modules follow the current source layout:
+
+- `recsys-common`: shared recommendation and movie/rating types
+- `recsys-data`: rating repository API; depends on `recsys-common`
+- `recsys-algorithms`: recommender algorithms; depends on both modules
+
+Run `./gradlew build` from the repository root. `Evaluation.java` is excluded
+from compilation until the `Dataset` and `InMemoryRatingRepository` types shown
+in its references are added.

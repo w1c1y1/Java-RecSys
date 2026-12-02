@@ -1,4 +1,6 @@
-import java.util.*
+package recommender;
+
+import java.util.*;
 
 /**
  * Represents a movie with its metadata.
