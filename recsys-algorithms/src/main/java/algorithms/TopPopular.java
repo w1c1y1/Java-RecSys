@@ -15,11 +15,7 @@ public class TopPopular implements Recommender {
     private final RatingRepository database;
     private static final int MIN_RATINGS_COUNT = 20;
 
-    /**
-     * Construct with the rating data source.
-     *
-     * @param database the rating data source
-     */
+  
     public TopPopular(RatingRepository database) {
         this.database = database;
     }

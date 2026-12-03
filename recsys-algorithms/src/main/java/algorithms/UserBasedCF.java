@@ -5,28 +5,8 @@ import repository.*;
 import java.util.*;
 import java.util.stream.Collectors;
 
-/**
- * User-Based Collaborative Filtering recommender.
- *
- * Algorithm:
- * 1. For a target user, find all users who share at least one commonly rated movie.
- * 2. Compute similarity between the target user and every other user using
- *    cosine similarity (or Pearson correlation).
- * 3. Select the top-k most similar users (nearest neighbors).
- * 4. For every movie that neighbors have rated but the target user has NOT rated,
- *    predict a rating using a weighted average of the neighbors' ratings.
- * 5. Return the top-k candidate movies sorted by predicted rating (descending).
- *
- * Prediction formula (mean-centered):
- *   pred(u, i) = mean_u + Σ(sim(u,v) * (r(v,i) - mean_v)) / Σ|sim(u,v)|
- *
- * where the sum is over all neighbors v who rated item i and sim(u,v) > 0.
- */
-public class UserBasedCF implements Recommender {
 
-    /**
-     * Similarity metric options.
-     */
+public class UserBasedCF implements Recommender {
     public enum SimilarityMetric {
         COSINE,
         PEARSON
@@ -44,14 +24,14 @@ public class UserBasedCF implements Recommender {
      * Construct with default settings: 50 neighbors, cosine similarity.
      */
     public UserBasedCF(RatingRepository repository) {
-        this(repository, 50, SimilarityMetric.COSINE);
+        this(repository, 50, SimilarityMetric.PEARSON);
     }
 
     /**
      * Construct with specified number of neighbors and cosine similarity.
      */
     public UserBasedCF(RatingRepository repository, int numNeighbors) {
-        this(repository, numNeighbors, SimilarityMetric.COSINE);
+        this(repository, numNeighbors, SimilarityMetric.PEARSON);
     }
 
     /**
@@ -165,11 +145,7 @@ public class UserBasedCF implements Recommender {
         return recommendations.subList(0, Math.min(k, recommendations.size()));
     }
 
-    /**
-     * Compute similarity between the target user and all other users.
-     *
-     * @return list of (userId, similarity) pairs
-     */
+
     private List<Map.Entry<Integer, Double>> computeAllSimilarities(int targetUserId) {
         Map<Integer, Float> targetRatings = userRatingsMap.get(targetUserId);
         List<Map.Entry<Integer, Double>> similarities = new ArrayList<>();
@@ -188,9 +164,7 @@ public class UserBasedCF implements Recommender {
         return similarities;
     }
 
-    /**
-     * Compute similarity between two users based on their co-rated items.
-     */
+
     private double computeSimilarity(Map<Integer, Float> user1Ratings,
                                      Map<Integer, Float> user2Ratings,
                                      int user1Id, int user2Id) {
@@ -208,11 +182,6 @@ public class UserBasedCF implements Recommender {
         }
     }
 
-    /**
-     * Cosine similarity between two users on their co-rated items.
-     *
-     * sim(u, v) = Σ(r(u,i) * r(v,i)) / (sqrt(Σ r(u,i)^2) * sqrt(Σ r(v,i)^2))
-     */
     private double computeCosineSimilarity(Map<Integer, Float> user1Ratings,
                                            Map<Integer, Float> user2Ratings,
                                            Set<Integer> commonItems) {
@@ -234,12 +203,7 @@ public class UserBasedCF implements Recommender {
         return dotProduct / denominator;
     }
 
-    /**
-     * Pearson correlation between two users on their co-rated items.
-     *
-     * sim(u, v) = Σ((r(u,i) - mean_u) * (r(v,i) - mean_v)) /
-     *             (sqrt(Σ(r(u,i) - mean_u)^2) * sqrt(Σ(r(v,i) - mean_v)^2))
-     */
+  
     private double computePearsonCorrelation(Map<Integer, Float> user1Ratings,
                                              Map<Integer, Float> user2Ratings,
                                              Set<Integer> commonItems,
@@ -265,16 +229,10 @@ public class UserBasedCF implements Recommender {
         return numerator / denominator;
     }
 
-    /**
-     * Get the number of neighbors configured.
-     */
     public int getNumNeighbors() {
         return numNeighbors;
     }
 
-    /**
-     * Get the similarity metric configured.
-     */
     public SimilarityMetric getMetric() {
         return metric;
     }
