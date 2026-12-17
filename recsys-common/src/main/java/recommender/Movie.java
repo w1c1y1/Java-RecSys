@@ -2,9 +2,7 @@ package recommender;
 
 import java.util.*;
 
-/**
- * Represents a movie with its metadata.
- */
+
 public class Movie {
     private final int movieId;
     private final String title;

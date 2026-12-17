@@ -1,49 +1,28 @@
 plugins {
-    base
-    id("jacoco")
+    `java-library`
 }
 
-group = "org.example"
-version = "1.0-SNAPSHOT"
-
-allprojects {
-    repositories {
-        mavenCentral()
-    }
+dependencies {
+    api(project(":recsys-common"))
 }
 
-subprojects {
-    apply(plugin = "java")
-    apply(plugin = "jacoco")
-    
-    configure<org.gradle.api.plugins.JavaPluginExtension> {
-        toolchain {
-            languageVersion.set(org.gradle.jvm.toolchain.JavaLanguageVersion.of(21))
-        }
-    }
+val originalParser = file("src/main/java/Parser.java")
+val parserCopy = layout.buildDirectory.file("generated/Parser.java")
 
-    tasks.withType<org.gradle.api.tasks.compile.JavaCompile>().configureEach {
-        options.encoding = "UTF-8"
-        options.release.set(21)
-    }
+val prepareParser by tasks.registering {
+    inputs.file(originalParser)
+    outputs.file(parserCopy)
 
-    tasks.withType<org.gradle.api.tasks.testing.Test>().configureEach {
-        useJUnitPlatform()
-    }
+    doLast {
+        val target = parserCopy.get().asFile
 
-    tasks.named<org.gradle.testing.jacoco.tasks.JacocoReport>("jacocoTestReport") {
-        dependsOn(tasks.named("test"))
-        reports {
-            xml.required.set(true)
-            html.required.set(true)
-        }
+        target.parentFile.mkdirs()
+        target.writeText("import recommender.*;\n" + originalParser.readText())
     }
 }
 
-tasks.named("build") {
-    dependsOn(subprojects.map { "${it.path}:build" })
-}
-
-tasks.register("jacocoTestReport") {
-    dependsOn(subprojects.map { "${it.path}:jacocoTestReport" })
+tasks.named<JavaCompile>("compileJava") {
+    dependsOn(prepareParser)
+    exclude { it.file == originalParser }
+    source(parserCopy)
 }

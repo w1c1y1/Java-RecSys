@@ -1,3 +1,5 @@
+import recommender.*;
+import algorithms.RecommendTopK;
 import java.util.List;
 
 public class Service {
@@ -6,58 +8,37 @@ public class Service {
 
     private final int userId;
     private final Repository repository;
-
     private final Recommender topPopular;
     private final Recommender userBasedCF;
     private final Recommender svd;
-    private final Recommender twoTower;
 
-    private boolean hasRatings;
-
-    public Service(
-        int userId,
-        Repository repository,
-        Recommender topPopular,
-        Recommender userBasedCF,
-        Recommender svd,
-        Recommender twoTower) {
-
+    public Service(int userId, Session session) {
         this.userId      = userId;
-        this.repository  = repository;
-        this.topPopular  = topPopular;
-        this.userBasedCF = userBasedCF;
-        this.svd         = svd;
-        this.twoTower    = twoTower;
-
-        this.hasRatings  = !repository.getRatingsByUserId(userId).isEmpty();
+        this.repository  = session;
+        this.topPopular  = new RecommendTopK(session);
+        this.userBasedCF = (id, k) -> session.cf().recommend(id, k);
+        this.svd         = (id, k) -> session.svd().recommend(id, k);
     }
 
     /////////////////////////////////////////////////////////////////////////////////////////
 
     public boolean hasRatings() {
-        return hasRatings;
+        return !repository.getRatingsByUserId(userId).isEmpty();
     }
 
     public List<Recommendation> getRecommendations(Algorithm algorithm) {
-        Recommender recommender = hasRatings
-            ? selectRecommender(algorithm)
-            : topPopular;
+        Recommender recommender = hasRatings()
+                ? selectRecommender(algorithm)
+                : topPopular;
+
         return List.copyOf(recommender.recommend(userId, RECOMMENDATIONS_COUNT));
     }
 
     public void rateMovie(int movieId, float value) {
-        checkRatingValue(value);
         repository.addOrUpdateRating(new Rating(userId, movieId, value));
-        hasRatings = true;
     }
 
     /////////////////////////////////////////////////////////////////////////////////////////
-
-    private static void checkRatingValue(float value) {
-        if (!(0.5 <= value && value <= 5.0f) || 2*value != Math.round(2*value))
-            throw new IllegalArgumentException(
-                "Rating must be between 0.5 and 5.0 in increments of 0.5.");
-    }
 
     private Recommender selectRecommender(Algorithm algorithm) {
         if (algorithm == Algorithm.TOP_POPULAR)
@@ -66,8 +47,6 @@ public class Service {
             return userBasedCF;
         if (algorithm == Algorithm.SVD)
             return svd;
-        if (algorithm == Algorithm.TWO_TOWER)
-            return twoTower;
-        throw new IllegalArgumentException("Unknown algorithm: " + algorithm + ".");
+        throw new IllegalArgumentException("Unknown algorithm: " + algorithm);
     }
 }

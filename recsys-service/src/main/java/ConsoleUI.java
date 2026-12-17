@@ -1,3 +1,4 @@
+import recommender.Recommendation;
 import java.util.List;
 import java.util.Scanner;
 
@@ -13,6 +14,10 @@ public class ConsoleUI {
 
     /////////////////////////////////////////////////////////////////////////////////////////
 
+    public static void main(String[] args) {
+        Main.main(args);
+    }
+
     public void run() {
         while (true) {
             System.out.println();
@@ -21,6 +26,9 @@ public class ConsoleUI {
             System.out.println("[2] Rate a movie");
             System.out.println("[0] Exit");
             System.out.print("Choose a command: ");
+
+            if (!scanner.hasNextLine())
+                return;
 
             String input = scanner.nextLine().trim();
 
@@ -57,27 +65,44 @@ public class ConsoleUI {
     }
 
     private Algorithm chooseAlgorithm() {
+        Algorithm[] algorithms = Algorithm.values();
+
         while (true) {
             System.out.println("Choose a recommendation algorithm:");
-            Algorithm.printAll();
-            System.out.println("0. Back to main menu");
+
+            for (int i = 0; i < algorithms.length; i++)
+                System.out.println("[" + (i + 1) + "] " + algorithms[i].getTitle());
+
+            System.out.println("[0] Back to main menu");
             System.out.print("Enter your choice: ");
 
-            String input = scanner.nextLine().trim();
+            if (!scanner.hasNextLine())
+                 return null;
 
-            if (input.equals("0"))
-                return null;
+            int input;
 
             try {
-                return Algorithm.fromInput(input);
-            } catch (IllegalArgumentException e) {
-                System.out.println("Invalid choice. Please try again.");
+                input = Integer.parseInt(scanner.nextLine().trim());
+            } catch (NumberFormatException e) {
+                System.out.println("Invalid choice. Please enter a number.");
+                continue;
             }
+
+            if (input == 0)
+                return null;
+
+            if (1 <= input && input <= algorithms.length)
+                return algorithms[input - 1];
+
+            System.out.println("Invalid choice. Please try again.");
         }
     }
 
     private void rateMovie() {
         System.out.print("Enter a movie ID: ");
+
+        if (!scanner.hasNextLine())
+            return;
 
         int movieId;
 
@@ -90,6 +115,9 @@ public class ConsoleUI {
 
         System.out.print("Enter a rating from 0.5 to 5.0 in increments of 0.5: ");
 
+        if (!scanner.hasNextLine())
+            return;
+
         float value;
 
         try {
@@ -101,7 +129,7 @@ public class ConsoleUI {
 
         try {
             service.rateMovie(movieId, value);
-            System.out.println("Your rating has been saved.");
+            System.out.println("Rating applied for this session only.");
         } catch (IllegalArgumentException e) {
             System.out.println("Could not save your rating: " + e.getMessage());
         }

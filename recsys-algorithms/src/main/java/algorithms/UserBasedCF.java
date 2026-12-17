@@ -24,14 +24,14 @@ public class UserBasedCF implements Recommender {
      * Construct with default settings: 50 neighbors, cosine similarity.
      */
     public UserBasedCF(RatingRepository repository) {
-        this(repository, 50, SimilarityMetric.PEARSON);
+        this(repository, 50, SimilarityMetric.COSINE);
     }
 
     /**
      * Construct with specified number of neighbors and cosine similarity.
      */
     public UserBasedCF(RatingRepository repository, int numNeighbors) {
-        this(repository, numNeighbors, SimilarityMetric.PEARSON);
+        this(repository, numNeighbors, SimilarityMetric.COSINE);
     }
 
     /**
@@ -128,11 +128,17 @@ public class UserBasedCF implements Recommender {
                 if (metric == SimilarityMetric.PEARSON) {
                     predictedRating = targetMean + numerator / denominator;
                 } else {
-                    predictedRating = numerator / denominator;
+                    double priorWeight = 1.0;
+
+                    predictedRating = (numerator + priorWeight * targetMean)
+                            / (denominator + priorWeight);
                 }
 
                 predictedRating = Math.max(0.5, Math.min(5.0, predictedRating));
-                recommendations.add(new Recommendation(movieId, (float) predictedRating));
+                Movie movie = repository.getMovieById(movieId);
+
+                if (movie != null)
+                    recommendations.add(new Recommendation(movie, (float) predictedRating));
             }
         }
 
@@ -193,9 +199,9 @@ public class UserBasedCF implements Recommender {
             double r1 = user1Ratings.get(itemId);
             double r2 = user2Ratings.get(itemId);
             dotProduct += r1 * r2;
-            norm1 += r1 * r1;
-            norm2 += r2 * r2;
         }
+        for (double r : user1Ratings.values()) norm1 += r * r;
+        for (double r : user2Ratings.values()) norm2 += r * r;
 
         double denominator = Math.sqrt(norm1) * Math.sqrt(norm2);
         if (denominator == 0) return 0;

@@ -1,3 +1,2 @@
-dependencies {
-    implementation(project(":recsys-common"))
-}
+plugins { `java-library` }
+dependencies { api(project(":recsys-common")) }

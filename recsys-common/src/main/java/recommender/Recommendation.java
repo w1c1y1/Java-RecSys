@@ -1,20 +1,24 @@
 package recommender;
 
+import java.util.Locale;
+import java.util.Objects;
 
-/**
- * Represents a recommendation result - a movie with a predicted rating.
- */
 public class Recommendation {
-    private final int movieId;
+
+    private final Movie movie;
     private final float rating;
 
-    public Recommendation(int movieId, float rating) {
-        this.movieId = movieId;
+    public Recommendation(Movie movie, float rating) {
+        this.movie = Objects.requireNonNull(movie);
         this.rating = rating;
     }
 
+    public Movie getMovie() {
+        return movie;
+    }
+
     public int getMovieId() {
-        return movieId;
+        return movie.getMovieId();
     }
 
     public float getRating() {
@@ -23,19 +27,23 @@ public class Recommendation {
 
     @Override
     public String toString() {
-        return String.format("Recommendation{movieId=%d, rating=%.4f}", movieId, rating);
+        return String.format(
+                Locale.ROOT,
+                "[%d] %s   %.5f",
+                movie.getMovieId(),
+                movie.getTitle(),
+                rating
+        );
     }
 
     @Override
     public boolean equals(Object obj) {
-        if (this == obj) return true;
-        if (obj == null || getClass() != obj.getClass()) return false;
-        Recommendation that = (Recommendation) obj;
-        return movieId == that.movieId;
+        return obj instanceof Recommendation other
+                && movie.equals(other.movie);
     }
 
     @Override
     public int hashCode() {
-        return Integer.hashCode(movieId);
+        return movie.hashCode();
     }
 }

@@ -1,2 +1,9 @@
 .gradle/
+.idea/
 **/build/
+*.iml
+__pycache__/
+.ipynb_checkpoints/
+data/*
+!data/README.md
+!data/models/

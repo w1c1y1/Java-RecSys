@@ -45,24 +45,8 @@ public class Evaluation {
         }
     }
 
-    /**
-     * Evaluate a recommender on a dataset.
-     *
-     * For each user in the test set:
-     * 1. Build a repository from the training data
-     * 2. Generate recommendations using the recommender
-     * 3. Compare against the user's test ratings
-     *
-     * A recommendation is considered "relevant" if the user rated that movie
-     * >= 4.0 in the test set.
-     *
-     * @param rec      the recommender to evaluate
-     * @param dataset  the train/test dataset
-     * @param k        number of recommendations to generate
-     * @return evaluation metrics
-     */
     public EvaluationResult evaluate(Recommender rec, Dataset dataset, int k) {
-        RatingRepository trainRepo = new RatingRepository(dataset.getTrain());
+        if (k <= 0) throw new IllegalArgumentException("k must be positive");
 
         Map<Integer, List<Rating>> testByUser = new HashMap<>();
         for (Rating r : dataset.getTest()) {
@@ -82,8 +66,6 @@ public class Evaluation {
 
             List<Recommendation> recommendations = rec.recommend(userId, k);
 
-            if (recommendations.isEmpty()) continue;
-
             Set<Integer> relevantItems = testRatings.stream()
                     .filter(r -> r.getValue() >= 4.0)
                     .map(Rating::getMovieId)
@@ -98,7 +80,7 @@ public class Evaluation {
             long hits = recommendedItems.stream()
                     .filter(relevantItems::contains)
                     .count();
-            double precision = (double) hits / recommendations.size();
+            double precision = (double) hits / k;
             totalPrecision += precision;
 
             double recall = (double) hits / relevantItems.size();
@@ -125,13 +107,13 @@ public class Evaluation {
         }
 
         if (numUsers == 0) {
-            return new EvaluationResult(0, 0, 0, 0, 0);
+            return new EvaluationResult(0, 0, 0, Double.NaN, 0);
         }
 
         double avgPrecision = totalPrecision / numUsers;
         double avgRecall = totalRecall / numUsers;
         double avgNdcg = totalNdcg / numUsers;
-        double rmse = errorCount > 0 ? Math.sqrt(totalSquaredError / errorCount) : 0;
+        double rmse = errorCount > 0 ? Math.sqrt(totalSquaredError / errorCount) : Double.NaN;
 
         return new EvaluationResult(avgPrecision, avgRecall, avgNdcg, rmse, numUsers);
     }

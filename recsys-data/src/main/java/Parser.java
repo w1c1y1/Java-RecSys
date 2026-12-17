@@ -1,3 +1,4 @@
+import recommender.*;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -23,7 +24,6 @@ public class Parser {
 
     public List<Rating> parseRatings(Path path) throws IOException {
         List<Rating> ratings = new ArrayList<>();
-
         try (BufferedReader reader = Files.newBufferedReader(path, StandardCharsets.UTF_8)) {
 
             reader.readLine();
@@ -60,7 +60,6 @@ public class Parser {
 
     public List<Movie> parseMovies(Path path) throws IOException {
         List<Movie> movies = new ArrayList<>();
-
         try (BufferedReader reader = Files.newBufferedReader(path, StandardCharsets.UTF_8)) {
 
             reader.readLine();

@@ -1,11 +1,11 @@
 package repository;
 
 import recommender.*;
-import java.util.*;
+import java.util.List;
 
 public interface RatingRepository {
-    public List<Rating> findByUser(int userId);
-    public List<Rating> findByItem(int movieId);
-    public List<Rating> findAll();
-
+    Movie getMovieById(int movieId);
+    List<Rating> findByUser(int userId);
+    List<Rating> findByItem(int movieId);
+    List<Rating> findAll();
 }

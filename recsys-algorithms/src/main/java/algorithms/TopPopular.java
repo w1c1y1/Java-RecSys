@@ -6,14 +6,10 @@ import repository.*;
 import java.util.stream.Collectors;
 
 
-/**
- * Top Popular recommender for cold-start users.
- * Optimized for MovieLens dataset characteristics (float ratings, 0.5 to 5.0 scale).
- */
 public class TopPopular implements Recommender {
 
     private final RatingRepository database;
-    private static final int MIN_RATINGS_COUNT = 20;
+    private static final int MIN_RATINGS_COUNT = 1;
 
   
     public TopPopular(RatingRepository database) {
@@ -53,7 +49,10 @@ public class TopPopular implements Recommender {
             }
             double avgRating = sum / movieRatings.size();
 
-            popularMovies.add(new Recommendation(movieId, (float) avgRating));
+            Movie movie = database.getMovieById(movieId);
+
+        if (movie != null)
+            popularMovies.add(new Recommendation(movie, (float) avgRating));
         }
 
         popularMovies.sort((a, b) -> {
